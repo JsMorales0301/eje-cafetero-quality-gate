@@ -554,7 +554,9 @@ autor omite la revisión de un cambio, se anota que se omitió.
 - **Resultado final:** `docs/requisitos-jenkins.md` y su `.docx` (14 fuentes citadas y 14 en
   referencias, sin huérfanas). **Pendiente tuyo:** portada, 3 capturas, confirmar esta sección,
   opcionalmente la construcción con `CORRUPT=duplicates`.
-- **Revisión (Gentle AI):** pendiente.
+- **Revisión (Gentle AI):** del commit del documento (5 archivos, 511 líneas). Consentí la
+  revisión. Riesgo bajo (solo contenido no ejecutable), sin lentes aplicadas. Resultado:
+  **aprobada**, sin hallazgos.
 
 ## Errores de la IA detectados
 
