@@ -211,7 +211,7 @@ inyecta una corrupción al último lote aprobado y compara lo que el dashboard h
 docker compose run --rm app pytest -q
 ```
 
-Esperado: `159 passed`. Las pruebas de integración usan su propia base `canasta_test`, creada
+Esperado: `166 passed`. Las pruebas de integración usan su propia base `canasta_test`, creada
 sola: **no tocan tus datos**.
 
 ## Variables de entorno (`.env`)
@@ -251,6 +251,17 @@ en "Operacion de ejemplo". El parámetro solo admite letras minúsculas, guion b
 La instalación de Jenkins, su configuración, la operación y los riesgos están en
 [`docs/requisitos-jenkins.md`](docs/requisitos-jenkins.md).
 
+## Integración continua con GitHub Actions
+
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) hace las mismas etapas que el
+`Jenkinsfile` en un *runner* de GitHub, con cada `push` a cualquier rama: construye la imagen,
+levanta los dos contenedores, ejecuta la operación de ejemplo, verifica el resultado y limpia
+siempre. No usa secretos: la contraseña se genera en cada ejecución y se enmascara en el registro.
+
+Se ve en la pestaña **Actions** del repositorio. Para provocar una falla: **Actions > CI > Run
+workflow** y escribir `duplicates` en `corrupt` (el botón aparece cuando el workflow ya está en
+`main`).
+
 ## Errores comunes
 
 | Síntoma | Causa y solución |
@@ -276,7 +287,7 @@ sql/init.sql         esquemas bronze, silver, gold y meta
 src/pipeline/        extract, bronze, silver, quality (gate), promote, gold, corruption, run, verify
 src/dashboard/       app de Streamlit, consultas, gráficos y lógica "qué pasaría sin el gate"
 data/sample/         muestra determinista de 30 filas
-tests/               159 pruebas (unitarias e integración)
+tests/               166 pruebas (unitarias e integración)
 docs/                registro de uso de IA, informe y diagramas
 ```
 

@@ -1,0 +1,85 @@
+# CI workflow (Scenario 7): the same steps as the Jenkinsfile, on a GitHub-hosted runner.
+# Build the image, bring up the two containers, run the example operation, verify its result
+# and always remove everything. `pipeline.verify` decides whether the run passes.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      corrupt:
+        description: "Optional, to provoke a failure on purpose, for example duplicates"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # The same override Jenkins uses: no host ports are published.
+  COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
+  COMPOSE_PROJECT_NAME: ci-${{ github.run_id }}
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obtener codigo
+        uses: actions/checkout@v7
+
+      - name: Preparar entorno
+        run: |
+          docker --version
+          docker compose version
+          password="$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          umask 077
+          {
+            echo "POSTGRES_USER=ci"
+            echo "POSTGRES_PASSWORD=$password"
+            echo "POSTGRES_DB=canasta"
+            echo "POSTGRES_HOST=db"
+            echo "POSTGRES_PORT=5432"
+            echo "SOCRATA_DATASET_URL=https://www.datos.gov.co/resource/gdqq-rry2.csv"
+          } > .env
+
+      - name: Construir imagen
+        run: docker compose build app
+
+      - name: Levantar contenedores
+        run: |
+          docker compose up -d --wait
+          docker compose ps
+
+      - name: Operacion de ejemplo
+        env:
+          CORRUPT: ${{ inputs.corrupt }}
+        run: |
+          extra=()
+          if [[ -n "$CORRUPT" ]]; then
+            if [[ ! "$CORRUPT" =~ ^[a-z_,]+$ ]]; then
+              echo "::error::CORRUPT only accepts lowercase letters, underscores and commas"
+              exit 1
+            fi
+            extra=(--corrupt "$CORRUPT")
+          fi
+          docker compose exec -T app python -m pipeline.run --source fixture "${extra[@]}"
+
+      - name: Verificar resultado
+        run: docker compose exec -T app python -m pipeline.verify
+
+      - name: Limpiar
+        if: always()
+        run: |
+          docker compose logs --no-color > ci-containers.log 2>&1 || true
+          docker compose down -v --remove-orphans || true
+          rm -f .env
+
+      - name: Guardar registros de los contenedores
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-containers-log
+          path: ci-containers.log
+          if-no-files-found: ignore
