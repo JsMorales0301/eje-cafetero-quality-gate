@@ -15,6 +15,7 @@ COPY sql ./sql
 COPY tests ./tests
 # The CI files, so the tests that check them also run inside the container.
 COPY Jenkinsfile docker-compose.ci.yml .gitignore ./
+COPY .github ./.github
 COPY data ./data
 
 # Run as a non-root user.

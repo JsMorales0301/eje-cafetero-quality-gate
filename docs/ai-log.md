@@ -554,7 +554,28 @@ autor omite la revisión de un cambio, se anota que se omitió.
 - **Resultado final:** `docs/requisitos-jenkins.md` y su `.docx` (14 fuentes citadas y 14 en
   referencias, sin huérfanas). **Pendiente tuyo:** portada, 3 capturas, confirmar esta sección,
   opcionalmente la construcción con `CORRUPT=duplicates`.
-- **Revisión (Gentle AI):** pendiente.
+- **Revisión (Gentle AI):** del commit del documento (5 archivos, 511 líneas). Consentí la
+  revisión. Riesgo bajo (solo contenido no ejecutable), sin lentes aplicadas. Resultado:
+  **aprobada**, sin hallazgos.
+
+## Escenario 7: servicios de CI en la nube
+
+### T13: workflow de GitHub Actions (`feat/github-actions`)
+
+- **Prompt inicial:** "vale, empieza con GitHub Actions" (tras revisar el enunciado y la
+  transcripción de la clase, donde se reemplazan Travis CI y CodeShip).
+- **Qué falló o faltó:** el entorno temporal de pruebas ya no existía y la primera ejecución falló
+  por una dependencia ausente en el equipo; las pruebas estructurales se corrieron sin `conftest` y
+  la suite completa dentro del contenedor.
+- **Cómo lo reformulé:** primero las pruebas (7 en rojo porque no había workflow), luego el
+  workflow, y una simulación de sus pasos de shell en una copia limpia.
+- **Resultado final:** 166 pruebas pasan en el contenedor. Simulación normal: `VERIFY OK`; con
+  `CORRUPT=duplicates` falla en la operación de ejemplo; un valor con `;` se rechaza; sin
+  contenedores, volúmenes ni `.env` al final. **No verificado:** la ejecución real en GitHub.
+- **Revisión (Gentle AI):** consentí la revisión (riesgo alto, cuatro lentes). **Aprobada**, sin
+  hallazgos bloqueantes. Dos avisos sin corregir: la prueba de limpieza pasaría aunque el paso
+  *Limpiar* perdiera su `if: always()`, y el registro de los contenedores se pierde si la ejecución
+  se cancela o agota el tiempo. Cinco sugerencias menores.
 
 ## Errores de la IA detectados
 

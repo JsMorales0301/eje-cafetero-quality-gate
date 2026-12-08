@@ -98,3 +98,53 @@ def test_the_ci_override_publishes_no_host_ports():
 def test_build_logs_and_the_generated_env_are_not_committed():
     ignored = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert ".env" in ignored and "ci-containers.log" in ignored
+
+
+# --- GitHub Actions (Scenario 7) -------------------------------------------------------------
+
+WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+
+
+@pytest.fixture(scope="module")
+def workflow() -> str:
+    return WORKFLOW.read_text(encoding="utf-8")
+
+
+def test_the_workflow_runs_on_every_push_and_can_be_launched_by_hand(workflow):
+    assert re.search(r"^  push:", workflow, re.M)
+    assert re.search(r"^  workflow_dispatch:", workflow, re.M)
+
+
+def test_the_workflow_has_the_same_steps_as_jenkins_in_order(workflow):
+    positions = [workflow.index(f"- name: {name}\n") for name in STAGES]
+    assert positions == sorted(positions)
+
+
+def test_the_workflow_runs_and_verifies_the_example_operation(workflow):
+    assert "python -m pipeline.run --source fixture" in workflow
+    assert "python -m pipeline.verify" in workflow
+    assert "docker compose up -d --wait" in workflow
+
+
+def test_the_workflow_cleans_up_even_when_it_fails(workflow):
+    cleanup = workflow[workflow.index("- name: Limpiar"):]
+    assert "if: always()" in cleanup
+    assert "docker compose down -v" in cleanup and "rm -f .env" in cleanup
+
+
+def test_the_workflow_generates_and_masks_the_password_and_stores_no_secret(workflow):
+    assert "openssl rand -hex 16" in workflow
+    assert "::add-mask::" in workflow
+    assert "secrets." not in workflow
+
+
+def test_the_workflow_never_interpolates_the_input_into_a_script(workflow):
+    # The input reaches the shell only as an environment variable, then it is validated.
+    assert workflow.count("${{ inputs.corrupt }}") == 1
+    assert "CORRUPT: ${{ inputs.corrupt }}" in workflow
+    assert "^[a-z_,]+$" in workflow
+
+
+def test_the_workflow_only_gets_read_access(workflow):
+    assert re.search(r"^permissions:\n  contents: read$", workflow, re.M)
+    assert "docker-compose.ci.yml" in workflow

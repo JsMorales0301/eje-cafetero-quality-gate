@@ -61,3 +61,13 @@ T3 done on `feat/gold-aggregates`: RED observed, 52 tests GREEN, gold matches an
 pandas computation on 5000 real rows (1,299 monthly rows, 0 unmatched). Route: inline.
 
 Next: open PR for T3, then T4 `feat/pipeline-cli`.
+
+## Scenario 7: cloud CI services
+
+Route: inline (one workflow file plus its structural tests, already understood).
+
+- [x] T13 (a6fc258, review approved; real run on GitHub pending) `feat/github-actions`: workflow that builds, starts both containers, runs and verifies the example operation on every push, and always cleans up.
+- [ ] T14 Semaphore pipeline doing the same (optional per class, required by the written brief).
+- [ ] T15 Provoke a failure, see every tool fail, fix it, see every tool pass.
+- [ ] T16 Final delivery document: flow diagram, change history, problems per tool, comparison, responsibilities, opinion, AI log.
+
